@@ -9,10 +9,36 @@ never translated.
 
 ## Requirements
 
-- Claude Code (CLI, desktop or web).
-- The **LeadConnector MCP** connected to your HighLevel account (tools `mcp__leadconnector__*`),
-  with access to the sub-account whose tasks you want to manage.
+- **Claude Code** (terminal, desktop app or web), recent version. Any current Claude model
+  works; Sonnet is enough.
+- The **official HighLevel MCP connector, signed in with OAuth** (see below), with access to
+  the sub-account whose tasks you want to manage.
 - The sub-account must have the new task manager (Tasks V2 / Projects) enabled.
+
+## Connect HighLevel (OAuth — required)
+
+The skill calls the tools of HighLevel's Claude endpoint
+`https://services.leadconnectorhq.com/mcp/anthropic/v2`. It must be registered under the
+name **`leadconnector`** (the skill looks for tools named `mcp__leadconnector__*`):
+
+```sh
+claude mcp add --transport http leadconnector https://services.leadconnectorhq.com/mcp/anthropic/v2
+```
+
+Then, in Claude Code, run `/mcp`, pick `leadconnector`, sign in to HighLevel and select the
+sub-accounts Claude may use. No key is stored on your machine.
+
+**Private Integration Token (PIT): not supported.** The PIT endpoint (`/mcp/` + token +
+location id) exposes a different, scope-limited tool set; the skill does not work with it as
+is. A PIT is also a bearer secret: anyone who sees it can use it.
+
+## Compatibility
+
+| Client | Status |
+|---|---|
+| **Claude Code** (CLI, desktop, web) | ✅ Tested |
+| **claude.ai / Claude app** (chat) | ⚠️ Not tested. Skills and custom connectors exist there, but the config is saved in a local file (`~/.config/ghl-todo/`), which a chat does not keep between conversations; connector tool names may also differ. Needs adapting. |
+| **ChatGPT** | ❌ Not as is. ChatGPT reads the same `SKILL.md` format (OpenAI: Business, Enterprise, Edu, and Codex) and HighLevel offers a ChatGPT connector (OAuth), but the skill refers to Claude Code tool names and loading mechanism. A client-neutral version would be needed — untested. |
 
 ## Install
 
@@ -56,6 +82,11 @@ today?", « mijn taken van deze week ».
 - The skill only works on the sub-account chosen in setup.
 
 ## Français
+
+Prérequis : Claude Code et le connecteur MCP officiel de HighLevel, nommé `leadconnector`,
+connecté **en OAuth** (commande `claude mcp add` ci-dessus, puis `/mcp` pour vous identifier).
+Les jetons d'intégration privée (PIT) ne sont pas pris en charge. ChatGPT et claude.ai : pas
+encore (voir le tableau de compatibilité).
 
 `/todo setup` pour choisir le compte, l'espace et la liste, puis `/todo` pour voir vos tâches.
 Parlez naturellement : « ajoute », « valide », « déplace », « supprime ». Claude répond dans
